@@ -1,7 +1,8 @@
-#!/bin/zsh
+#!/bin/zsh -f
 # Installs ChargeLimit as a part of the system instead of an app in /Applications. Run with sudo after build.sh.
 # The app is owned by root, launchd starts it at login, and it is not in the Apps list. The copy in /Applications goes
 # to the Trash. If the new copy does not start, everything is put back. The limit itself is not touched.
+# -f above: sudo keeps HOME, so root would otherwise run the .zshenv of the user.
 set -euo pipefail
 PATH=/usr/bin:/bin:/usr/sbin:/sbin; umask 022
 [[ $EUID -eq 0 && ${SUDO_UID:-0} -ne 0 ]] || { print -u2 "sudo ilə işlət"; exit 1 }
@@ -41,7 +42,7 @@ undo() {
   print -u2 "FAIL: alınmadı, əvvəlki vəziyyət qaytarılır."
   launchctl bootout gui/$uid/$label 2>/dev/null || true
   rm -f "$plist"; rm -rf "$app"
-  if [[ -n $trashed ]]; then mv "$trashed" "$old" || print -u2 "Köhnə nüsxə buradadır: $trashed"; fi
+  if [[ -n $trashed ]]; then sudo -u "$name" mv -n "$trashed" "$old" || print -u2 "Köhnə nüsxə buradadır: $trashed"; fi
   if [[ -d $old ]]; then launchctl asuser $uid sudo -u "$name" open "$old" || true; fi
   exit 1
 }
@@ -54,7 +55,8 @@ rm -rf "$app"; ditto "$stage/ChargeLimit.app" "$app"
 install -o root -g wheel -m 644 "$stage/agent.plist" "$plist"
 if [[ -d $old ]]; then
   target="$home/.Trash/ChargeLimit $(date +%H.%M.%S).app"
-  mv "$old" "$target"; trashed=$target
+  sudo -u "$name" mv -n "$old" "$target"      # as the user: root must not write into a folder the user controls
+  [[ ! -e $old ]]; trashed=$target
 fi
 for i in {1..10}; do launchctl bootstrap gui/$uid "$plist" 2>/dev/null && break; sleep 0.5; done
 sleep 4
