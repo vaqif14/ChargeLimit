@@ -16,8 +16,8 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleName</key><string>ChargeLimit</string>
 <key>CFBundleExecutable</key><string>ChargeLimit</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.1.0</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>2.2.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>LSMinimumSystemVersion</key><string>26.4</string>
 <key>LSUIElement</key><true/>
 </dict></plist>

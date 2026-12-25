@@ -17,13 +17,12 @@ private final class MenuPanel: NSPanel {
     }
 }
 
-/// No icon of its own: covers the system Battery menu, while it is open, with the
+/// No icon of its own, and the system one is left as it is: covers the system Battery menu, while it is open, with the
 /// same menu plus the charge limit.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private let menu = MenuState()
-    private let plugIcon = PlugIcon()
     private let log = Logger(subsystem: "local.chargelimit", category: "panel")
     private var monitors: [Any?] = []
     private var tracking: Task<Void, Never>?
@@ -37,7 +36,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !AXIsProcessTrustedWithOptions(options) { log.notice("Waiting for Accessibility access") }
         if Bundle.main.bundleIdentifier != nil { model.enableLaunchAtLoginOnce() }
         menu.onFinished = { [weak self] in self?.isDismissed = true }
-        plugIcon.start()
         monitors = [
             // Global monitors only see clicks in other apps, so these are always outside our panel.
             NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in

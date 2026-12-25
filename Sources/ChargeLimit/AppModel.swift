@@ -14,6 +14,8 @@ final class AppModel {
     private(set) var errorText: String?
     private(set) var isBusy = false
     private(set) var competingApp: String?
+    /// Installed by scripts/install-app.sh: launchd starts it, and a login item would start a second copy.
+    let isSystemInstall = Bundle.main.bundlePath.hasPrefix("/Library/")
     private(set) var launchesAtLogin = SMAppService.mainApp.status == .enabled
 
     @ObservationIgnored private var limiter: ChargeLimiter?
@@ -41,7 +43,7 @@ final class AppModel {
 
     /// There is no icon to start it from, so login start is on unless the user turns it off.
     func enableLaunchAtLoginOnce() {
-        guard !UserDefaults.standard.bool(forKey: "didOfferLogin") else { return }
+        guard !isSystemInstall, !UserDefaults.standard.bool(forKey: "didOfferLogin") else { return }
         UserDefaults.standard.set(true, forKey: "didOfferLogin")
         if !launchesAtLogin { toggleLaunchAtLogin() }
     }

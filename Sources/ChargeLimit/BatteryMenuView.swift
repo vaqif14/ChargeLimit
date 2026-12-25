@@ -30,10 +30,12 @@ struct BatteryMenuView: View {
         .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.5) }
         .environment(\.controlActiveState, .key)
         .contextMenu {
-            Toggle("Open ChargeLimit at Login", isOn: Binding(
-                get: { model.launchesAtLogin },
-                set: { _ in model.toggleLaunchAtLogin() }
-            ))
+            if !model.isSystemInstall {
+                Toggle("Open ChargeLimit at Login", isOn: Binding(
+                    get: { model.launchesAtLogin },
+                    set: { _ in model.toggleLaunchAtLogin() }
+                ))
+            }
             Button("Quit ChargeLimit") { NSApplication.shared.terminate(nil) }
         }
     }
@@ -75,11 +77,7 @@ struct BatteryMenuView: View {
             .frame(height: 22)
         case let .mode(isOn):
             MenuButton { menu.press(row) } label: {
-                Image(systemName: modeSymbol(row.id))
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isOn ? Color.white : .secondary)
-                    .frame(width: 26, height: 26)
-                    .background(isOn ? Color.accentColor : Color.primary.opacity(0.12), in: .circle)
+                ModeIcon(id: row.id, isOn: isOn)
                 Text(row.label)
             }
             .frame(height: 32)
@@ -104,14 +102,6 @@ struct BatteryMenuView: View {
 
     private func sectionTitle(_ text: String) -> some View {
         Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-    }
-
-    private func modeSymbol(_ id: String) -> String {
-        switch id {
-        case "energy-mode-low": "battery.25percent"
-        case "energy-mode-high": "forward.fill"
-        default: "battery.100percent"
-        }
     }
 
     private func appIcon(_ label: String) -> NSImage? {

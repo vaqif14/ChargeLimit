@@ -55,13 +55,6 @@ enum BatteryMenu {
         try? await Task.sleep(for: .milliseconds(150))
     }
 
-    /// Frames of the Battery icon in AppKit coordinates, one per menu bar.
-    static func iconFrames() -> [CGRect] {
-        guard let primary = NSScreen.screens.first else { return [] }
-        return icons().compactMap(frame)
-            .map { CGRect(x: $0.minX, y: primary.frame.maxY - $0.maxY, width: $0.width, height: $0.height) }
-    }
-
     private static func application(_ bundleID: String) -> AXUIElement? {
         guard let owner = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first else { return nil }
         let app = AXUIElementCreateApplication(owner.processIdentifier)
